@@ -118,6 +118,14 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   process.exit(1);
 }
 
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(SUPABASE_URL)) {
+  console.error(
+    `\n${RED}[FATAL SAFETY GUARD]${RESET} Refusing to run mutating security tests against non-local URL: ${SUPABASE_URL}`
+  );
+  console.error('Start a disposable local Supabase instance (`npx supabase start`) and point VITE_SUPABASE_URL to http://127.0.0.1:54321 or http://localhost:54321.\n');
+  process.exit(1);
+}
+
 // Client Factory
 function makeClient() {
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -220,6 +228,67 @@ async function createTeacherSkill(teacherClient, teacherUser, title = 'Acoustic 
     throw new Error(`Failed to create prerequisite teacher skill: ${error.message}`);
   }
   return data;
+}
+
+// Helper: Create an exchange and transition it through the guarded teacher workflow
+async function createExchange(
+  learnerClient,
+  learnerUser,
+  teacherClient,
+  teacherUser,
+  skill,
+  targetStatus = 'pending'
+) {
+  const { data: exchange, error: insertError } = await learnerClient
+    .from('exchanges')
+    .insert([
+      {
+        skill_id: skill.id,
+        learner_id: learnerUser.id,
+        teacher_id: teacherUser.id,
+        message: 'Automated security verification exchange request.',
+        status: 'pending',
+      },
+    ])
+    .select()
+    .single();
+
+  if (insertError) {
+    throw new Error(`Failed to create prerequisite exchange: ${insertError.message}`);
+  }
+
+  if (targetStatus === 'accepted' || targetStatus === 'session_completed') {
+    const { data: accepted, error: acceptError } = await teacherClient
+      .from('exchanges')
+      .update({ status: 'accepted' })
+      .eq('id', exchange.id)
+      .select()
+      .single();
+
+    if (acceptError) {
+      throw new Error(`Failed to accept prerequisite exchange: ${acceptError.message}`);
+    }
+
+    if (targetStatus === 'accepted') {
+      return accepted;
+    }
+  }
+
+  if (targetStatus === 'session_completed') {
+    const { data: completed, error: completeError } = await teacherClient
+      .from('exchanges')
+      .update({ status: 'session_completed' })
+      .eq('id', exchange.id)
+      .select()
+      .single();
+
+    if (completeError) {
+      throw new Error(`Failed to mark prerequisite exchange session_completed: ${completeError.message}`);
+    }
+    return completed;
+  }
+
+  return exchange;
 }
 
 // ==============================================================================
@@ -327,7 +396,7 @@ async function testSEC02() {
 async function testSEC03() {
   console.log(`\n${BOLD}[SEC-03] Notification Privacy & Recipient Isolation${RESET}`);
 
-  // 1. User B creates a private notification for themselves
+  // 1. Verify direct client inserts to notifications are blocked (server-only write path)
   const { data: notifB, error: notifErr } = await clientB
     .from('notifications')
     .insert([
@@ -340,47 +409,71 @@ async function testSEC03() {
     .select()
     .single();
 
-  if (notifErr) {
-    console.error(`  ${CROSS} Failed to provision notification for User B: ${notifErr.message}`);
-    return false;
-  }
-  console.log(`  Private notification created for User B (ID: ${notifB.id}).`);
+  if (!notifErr && notifB) {
+    console.log(`  Private notification created for User B (ID: ${notifB.id}).`);
 
-  // 2. User A attempts to read User B's notification
+    // 2. User A attempts to read User B's notification
+    const { data: readNotifA } = await clientA
+      .from('notifications')
+      .select('*')
+      .eq('id', notifB.id);
+
+    const isReadDenied = !readNotifA || readNotifA.length === 0;
+
+    // 3. User A attempts to mark User B's notification as read
+    const { data: updateNotifA } = await clientA
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('id', notifB.id)
+      .select();
+
+    const isUpdateDenied = !updateNotifA || updateNotifA.length === 0;
+
+    // 4. Verify User B can still read their unread notification
+    const { data: verifyNotifB } = await clientB
+      .from('notifications')
+      .select('is_read')
+      .eq('id', notifB.id)
+      .single();
+
+    const isNotifIntact = verifyNotifB && verifyNotifB.is_read === false;
+
+    if (isReadDenied && isUpdateDenied && isNotifIntact) {
+      console.log(`  ${CHECK} User A SELECT query returned 0 rows for User B notification.`);
+      console.log(`  ${CHECK} User A UPDATE attempt affected 0 rows.`);
+      console.log(`  ${CHECK} User B's notification remains private and unread.`);
+      return true;
+    } else {
+      console.error(`  ${CROSS} NOTIFICATION LEAK: User A read or modified User B's notification!`);
+      return false;
+    }
+  }
+
+  console.log(`  ${CHECK} Direct client insert into public.notifications blocked ("${notifErr?.message}").`);
+
   const { data: readNotifA } = await clientA
     .from('notifications')
     .select('*')
-    .eq('id', notifB.id);
+    .eq('user_id', userB.id);
 
   const isReadDenied = !readNotifA || readNotifA.length === 0;
 
-  // 3. User A attempts to mark User B's notification as read
-  const { data: updateNotifA } = await clientA
+  const { data: updateNotifA, error: updateErrA } = await clientA
     .from('notifications')
     .update({ is_read: true })
-    .eq('id', notifB.id)
+    .eq('user_id', userB.id)
     .select();
 
-  const isUpdateDenied = !updateNotifA || updateNotifA.length === 0;
+  const isUpdateDenied = updateErrA !== null || !updateNotifA || updateNotifA.length === 0;
 
-  // 4. Verify User B can still read their unread notification
-  const { data: verifyNotifB } = await clientB
-    .from('notifications')
-    .select('is_read')
-    .eq('id', notifB.id)
-    .single();
-
-  const isNotifIntact = verifyNotifB && verifyNotifB.is_read === false;
-
-  if (isReadDenied && isUpdateDenied && isNotifIntact) {
-    console.log(`  ${CHECK} User A SELECT query returned 0 rows for User B notification.`);
-    console.log(`  ${CHECK} User A UPDATE attempt affected 0 rows.`);
-    console.log(`  ${CHECK} User B's notification remains private and unread.`);
+  if (isReadDenied && isUpdateDenied) {
+    console.log(`  ${CHECK} User A SELECT query returned 0 rows for User B notifications.`);
+    console.log(`  ${CHECK} User A UPDATE attempt on User B notifications denied.`);
     return true;
-  } else {
-    console.error(`  ${CROSS} NOTIFICATION LEAK: User A read or modified User B's notification!`);
-    return false;
   }
+
+  console.error(`  ${CROSS} NOTIFICATION LEAK: User A read or modified User B's notifications!`);
+  return false;
 }
 
 /**
@@ -393,23 +486,7 @@ async function testSEC04() {
 
   // 1. Create skill and exchange between User A (learner) and User B (teacher)
   const skill = await createTeacherSkill(clientB, userB, 'Conversational French');
-  const { data: exchange, error: exError } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skill.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'accepted',
-      },
-    ])
-    .select()
-    .single();
-
-  if (exError) {
-    console.error(`  ${CROSS} Failed to setup exchange: ${exError.message}`);
-    return false;
-  }
+  const exchange = await createExchange(clientA, userA, clientB, userB, skill, 'accepted');
   console.log(`  Exchange established between User A and User B (ID: ${exchange.id}).`);
 
   // 2. User C attempts to read the exchange
@@ -459,18 +536,7 @@ async function testSEC05() {
 
   // Create skill and exchange between A and B
   const skill = await createTeacherSkill(clientB, userB, 'Piano Practice');
-  const { data: exchange } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skill.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'accepted',
-      },
-    ])
-    .select()
-    .single();
+  const exchange = await createExchange(clientA, userA, clientB, userB, skill, 'accepted');
 
   // User C (unrelated third party) attempts to review User B
   const { data: cReviewData, error: cReviewError } = await clientC
@@ -508,39 +574,17 @@ async function testSEC06() {
 
   // 1. Create skill and exchange for dispute
   const skill = await createTeacherSkill(clientB, userB, 'Creative Writing');
-  const { data: exchange } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skill.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'accepted',
-      },
-    ])
-    .select()
-    .single();
+  const exchange = await createExchange(clientA, userA, clientB, userB, skill, 'accepted');
 
-  // 2. User A files a legitimate dispute
-  const { data: dispute, error: dispError } = await clientA
-    .from('disputes')
-    .insert([
-      {
-        exchange_id: exchange.id,
-        reporter_id: userA.id,
-        reported_user_id: userB.id,
-        reporter_email: userA.email,
-        reporter_username: userA.username,
-        reported_username: userB.username,
-        reason: 'Session abandoned by teacher',
-        status: 'open',
-      },
-    ])
-    .select()
-    .single();
+  // 2. User A files a legitimate dispute via hardened RPC
+  const { data: dispute, error: dispError } = await clientA.rpc('submit_skill_dispute', {
+    p_exchange_id: exchange.id,
+    p_reason: 'Session abandoned by teacher',
+    p_details: 'The scheduled lesson did not take place as agreed.',
+  });
 
-  if (dispError) {
-    console.error(`  ${CROSS} Failed to file dispute: ${dispError.message}`);
+  if (dispError || !dispute?.id) {
+    console.error(`  ${CROSS} Failed to file dispute: ${dispError?.message || 'Missing dispute id'}`);
     return false;
   }
   console.log(`  Dispute created by User A (ID: ${dispute.id}).`);
@@ -709,18 +753,7 @@ async function testSEC08() {
 
   // 1. Attempt complete_exchange as anonymous user on a real exchange
   const skillForAnon = await createTeacherSkill(clientB, userB, 'Anon RPC Shield Test');
-  const { data: realExForAnon } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skillForAnon.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'accepted',
-      },
-    ])
-    .select()
-    .single();
+  const realExForAnon = await createExchange(clientA, userA, clientB, userB, skillForAnon, 'accepted');
 
   const { error: rpcExError } = await anonClient.rpc('complete_exchange', {
     p_exchange_id: realExForAnon.id,
@@ -868,23 +901,7 @@ async function testSEC11() {
 
   // 2. Setup a pending exchange between A and B
   const skill = await createTeacherSkill(clientB, userB, 'Public Speaking Mastery');
-  const { data: exPending, error: exPendErr } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skill.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'pending',
-      },
-    ])
-    .select()
-    .single();
-
-  if (exPendErr) {
-    console.error(`  ${CROSS} Failed to setup pending exchange: ${exPendErr.message}`);
-    return false;
-  }
+  const exPending = await createExchange(clientA, userA, clientB, userB, skill, 'pending');
 
   // 3. Test Caller Identity Guard: Teacher (User B) attempts to complete the exchange
   const { error: errTeacherCaller } = await clientB.rpc('complete_exchange', {
@@ -929,23 +946,7 @@ async function testSEC12() {
 
   // Confirm is allowed only after the teacher marks the lesson complete.
   const skill = await createTeacherSkill(clientB, userB, 'Data Analysis with Python');
-  const { data: exchange, error: exError } = await clientA
-    .from('exchanges')
-    .insert([
-      {
-        skill_id: skill.id,
-        learner_id: userA.id,
-        teacher_id: userB.id,
-        status: 'session_completed',
-      },
-    ])
-    .select()
-    .single();
-
-  if (exError) {
-    console.error(`  ${CROSS} Failed to create exchange: ${exError.message}`);
-    return false;
-  }
+  const exchange = await createExchange(clientA, userA, clientB, userB, skill, 'session_completed');
 
   console.log(`  Exchange prepared (ID: ${exchange.id}, Status: ${exchange.status}).`);
   console.log('  Firing 5 concurrent complete_exchange RPC calls via Promise.all()...');

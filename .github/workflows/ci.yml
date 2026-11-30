@@ -3,22 +3,19 @@
 # Triggers: push or pull_request targeting the main branch
 #
 # Jobs (all run on ubuntu-latest, Node 22 LTS):
-#   1. lint          → ESLint via eslint.config.js
-#   2. test          → All 5 integration test modules (Vite SSR, no live DB)
-#   3. security-scan → npm audit (dependency CVE check) + secret-leak guard
-#   4. build         → Vite production build (ensures the app compiles cleanly)
-#   5. live-security → Manual, dedicated test environment only
+#   1. lint                    → ESLint via eslint.config.js
+#   2. test                    → All 5 integration test modules (Vite SSR, no live DB)
+#   3. security-scan           → npm audit (dependency CVE check) + secret-leak guard
+#   4. browser                 → Offline Playwright smoke + regression suite
+#   5. database                → Disposable PostgreSQL security regression (PGlite)
+#   6. local-supabase-security → Ephemeral local Supabase CLI security & auth suites
+#   7. build                   → Vite production build (ensures the app compiles cleanly)
 # ──────────────────────────────────────────────────────────────────────────────
 
 name: CI
 
 on:
   workflow_dispatch:
-    inputs:
-      run_live_security:
-        description: Run destructive fixtures only in the dedicated Supabase test environment
-        type: boolean
-        default: false
   push:
     branches: [main]
   pull_request:
@@ -190,43 +187,78 @@ jobs:
           retention-days: 7
 
   # ────────────────────────────────────────────────────────────────────────────
-  # JOB 5 — LIVE SECURITY SUITE (optional, secrets-gated)
-  # Runs test-security-suite.js and test-auth.js against the real Supabase
-  # project. This job is SKIPPED automatically when the required secrets are
-  # not configured in the repository, so it never blocks PRs from forks or
-  # contributors who don't have access to credentials.
-  #
-  # To enable: add these secrets in GitHub → Settings → Secrets → Actions:
-  #   VITE_SUPABASE_URL           (your Supabase project URL)
-  #   VITE_SUPABASE_PUBLISHABLE_KEY (your Supabase anon key)
-  #   TEST_USER_PASSWORD          (password used by the security test accounts)
-  # Live writes require a manually dispatched, explicitly enabled test job.
-  live-security:
-    name: Live security (manual test environment only)
-    if: github.event_name == 'workflow_dispatch' && inputs.run_live_security
+  # JOB 5 — EPHEMERAL LOCAL SUPABASE SECURITY & AUTH SUITE
+  # Spins up a disposable Docker-backed Supabase stack via the Supabase CLI,
+  # applies the project SQL files in documented order, and runs
+  # test-security-suite.js and test-auth.js strictly against localhost.
+  # Never connects to or uses secrets for the hosted Supabase database.
+  # ────────────────────────────────────────────────────────────────────────────
+  local-supabase-security:
+    name: Local Supabase Security & Auth
     runs-on: ubuntu-latest
-    environment: supabase-test
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22 LTS
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - name: Verify dedicated test configuration
-        env:
-          TEST_URL: ${{ secrets.TEST_SUPABASE_URL }}
-          TEST_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
-          TEST_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Initialize and start local Supabase
         run: |
-          test -n "$TEST_URL" && test -n "$TEST_KEY" && test -n "$TEST_PASSWORD" || { echo "Dedicated test secrets are required"; exit 1; }
-      - name: Run security and auth suites against dedicated test project
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.TEST_SUPABASE_PUBLISHABLE_KEY }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+          if [ ! -f supabase/config.toml ]; then
+            supabase init --force
+          fi
+          supabase start
+
+      - name: Apply database SQL scripts in documented order
         run: |
+          DB_URL=$(supabase status -o env | grep '^DB_URL=' | cut -d= -f2- | tr -d '"')
+          test -n "$DB_URL" || { echo "::error::DB_URL missing from supabase status"; exit 1; }
+          for file in \
+            supabase/base_schema.sql \
+            supabase/exchanges.sql \
+            supabase/profile_avatars.sql \
+            supabase/disputes_and_verification.sql \
+            supabase/dispute_actions.sql \
+            supabase/confirm_skill_exchange.sql \
+            supabase/profile_credit_transfers.sql \
+            supabase/public_text_privacy.sql \
+            supabase/admin_grant_credits.sql \
+            supabase/mvp_security_hardening.sql \
+            supabase/skill_archiving.sql
+          do
+            echo "Applying $file..."
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Run security and auth suites against local Supabase
+        run: |
+          STATUS_ENV=$(supabase status -o env)
+          API_URL=$(echo "$STATUS_ENV" | grep '^API_URL=' | cut -d= -f2- | tr -d '"')
+          ANON_KEY=$(echo "$STATUS_ENV" | grep '^ANON_KEY=' | cut -d= -f2- | tr -d '"')
+          test -n "$API_URL" && test -n "$ANON_KEY" || { echo "::error::API_URL or ANON_KEY missing from supabase status"; exit 1; }
+          unset SUPABASE_SERVICE_ROLE_KEY SERVICE_ROLE_KEY SUPABASE_SECRET_KEY VITE_SERVICE_ROLE_KEY
+          VITE_SUPABASE_URL="$API_URL" \
+          VITE_SUPABASE_ANON_KEY="$ANON_KEY" \
+          VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" \
+          TEST_USER_PASSWORD="LocalCi_TestPass!987" \
           node tests/test-security-suite.js
+          VITE_SUPABASE_URL="$API_URL" \
+          VITE_SUPABASE_ANON_KEY="$ANON_KEY" \
+          VITE_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" \
+          TEST_USER_PASSWORD="LocalCi_TestPass!987" \
           node tests/test-auth.js
 
   browser:

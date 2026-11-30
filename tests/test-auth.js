@@ -11,6 +11,12 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   process.exit(1);
 }
 
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(SUPABASE_URL)) {
+  console.error(`Error: Refusing to run mutating auth tests against non-local URL: ${SUPABASE_URL}`);
+  console.error('Please start local Supabase (`npx supabase start`) and set VITE_SUPABASE_URL to http://127.0.0.1:54321 or http://localhost:54321.');
+  process.exit(1);
+}
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 async function runAuthTests() {

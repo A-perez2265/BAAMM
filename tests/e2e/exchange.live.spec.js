@@ -37,6 +37,15 @@ async function checkpoint(page, testInfo, name) {
 
 test('E2E-EXCHANGE: teacher listing to learner confirmation and persisted dashboard credits', async ({ browser }, testInfo) => {
   test.skip(process.env.E2E_LIVE !== '1', 'Live database writes are disabled; see docs/browser-testing.md.')
+  const supabaseUrl = process.env.E2E_SUPABASE_URL || ''
+  const isLocalSupabase = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(supabaseUrl)
+  if (!isLocalSupabase && process.env.E2E_ALLOW_HOSTED !== '1') {
+    throw new Error(
+      `Refusing to run mutating E2E tests against non-local Supabase URL (${supabaseUrl || 'unset'}). ` +
+      'Start local Supabase (`npx supabase start`) and point E2E_SUPABASE_URL to http://127.0.0.1:54321, ' +
+      'or set E2E_ALLOW_HOSTED=1 for explicit hosted acceptance.'
+    )
+  }
   testInfo.annotations.push({ type: 'scope', description: 'Existing confirmed accounts; registration and real teaching are outside this automated test.' })
   const options = { baseURL: testInfo.project.use.baseURL }
   const teacherContext = await browser.newContext(options)
