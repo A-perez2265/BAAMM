@@ -217,6 +217,7 @@ async function createTeacherSkill(teacherClient, teacherUser, title = 'Acoustic 
         title,
         description: 'Comprehensive acoustic and electric guitar lessons for learners.',
         category: 'Music',
+        experience_level: 'Beginner',
         format: 'Online',
         language: 'English',
       },
@@ -650,6 +651,7 @@ async function testSEC07() {
       description: 'Unauthorized insertion',
       category: 'Tech',
       listing_type: 'Teacher',
+      experience_level: 'Beginner',
       format: 'Online',
       language: 'English',
     },
@@ -667,6 +669,7 @@ async function testSEC07() {
       skill_id: dummyUUID,
       learner_id: dummyUUID,
       teacher_id: dummyUUID,
+      message: 'Unauthorized exchange',
       status: 'pending',
     },
   ]);
