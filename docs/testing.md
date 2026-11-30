@@ -71,4 +71,6 @@ Historical [test-matrix entries](TEST_MATRIX.md) and October reports retain thei
 
 ## Continuous integration
 
-The workflow runs lint, all service modules, offline browser regression, database security tests, dependency scanning and a production build. Browser and database jobs upload execution evidence. The optional live-security job requires a manual dispatch, a dedicated `supabase-test` environment and test-specific secrets. It creates records and must not target the shared environment as a routine check.
+The workflow in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `lint`, `test` (all five service modules), `security-scan` (`npm audit --audit-level=high` + `service_role` leak grep), `browser` (offline Playwright regression), `database` (PGlite SQL regression), `local-supabase-security`, and `build` on every push and pull request targeting `main`. Browser and database jobs upload execution evidence.
+
+The `local-supabase-security` job provisions an ephemeral Docker-backed local Supabase instance via the Supabase CLI, applies all 11 repository SQL files in documented order via `psql`, and executes `tests/test-security-suite.js` and `tests/test-auth.js` strictly against `127.0.0.1` using only the local `API_URL` and `ANON_KEY` (with service-role environment variables unset). The old manual `live-security` job and hosted `TEST_SUPABASE_*` secrets were removed, and mutating test scripts enforce localhost-only guards so CI and local tests cannot write to hosted Supabase.

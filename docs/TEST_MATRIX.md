@@ -11,8 +11,8 @@ Real local Supabase API results are recorded in [Profile and Skill Live Integrat
 **Security Suite Run:** 2026-10-06 at 18:09 UTC  
 **Outcome:** ✅ ALL 12 SECURITY VERIFICATIONS PASSED · ✅ ALL INTEGRATION TESTS PASSED
 
-> [NOTE]
-> Automated evidence is sourced from `tests/results/security-report-latest.txt`, `tests/results/ship-safe-overview.md`, and the integration test modules in `tests/`. Test IDs beginning with **SEC-** correspond directly to assertions in `tests/test-security-suite.js`. Test IDs beginning with **INT-** correspond to `tests/profile-and-skills.mjs`, `tests/discovery-and-exchanges.mjs`, `tests/discovery-filters.mjs`, `tests/discovery-suggestions.mjs`, and `tests/password-recovery.mjs`.
+> [!NOTE]
+> Historical October 6 evidence below is sourced from `tests/results/security-report-latest.txt`, `tests/results/ship-safe-overview.md`, and the integration test modules in `tests/`. Test IDs beginning with **SEC-** correspond to assertions in `tests/test-security-suite.js` (which now enforces localhost-only URLs and runs in CI under `local-supabase-security` against ephemeral local Supabase). Test IDs beginning with **INT-** correspond to `tests/profile-and-skills.mjs`, `tests/discovery-and-exchanges.mjs`, `tests/discovery-filters.mjs`, `tests/discovery-suggestions.mjs`, and `tests/password-recovery.mjs`.
 
 ---
 
@@ -151,7 +151,7 @@ Real local Supabase API results are recorded in [Profile and Skill Live Integrat
 
 ## Summary
 
-Additional local browser coverage for Profile and My Skills is documented in [Browser testing](browser-testing.md#profile--my-skills-regression-coverage). Its generated `test-results/browser-matrix.md` records actual results for each execution. These simulated-backend browser cases are separate from the historical counts below and do not certify live database behavior.
+Additional local browser coverage for Profile and My Skills is documented in [Browser testing](browser-testing.md#offline-regression). Its generated `test-results/browser-matrix.md` records actual results for each execution. These simulated-backend browser cases are separate from the historical counts below and do not certify live database behavior.
 
 | Section | Total Cases | ✅ Pass | ❌ Fail |
 |---|---|---|---|

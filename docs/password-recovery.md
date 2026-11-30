@@ -4,10 +4,10 @@ Users can choose **Forgot password?** on sign-in to request an email. The email 
 
 ## Required Supabase configuration
 
-In **Authentication → URL Configuration**, add these exact local Redirect URLs for the current development server:
+In **Authentication → URL Configuration**, add these exact local Redirect URLs for the current Vite development server (default port `5173`, or whichever port Vite binds locally):
 
-- `http://127.0.0.1:5175/reset-password`
-- `http://localhost:5175/reset-password` (only if the team uses this hostname)
+- `http://127.0.0.1:5173/reset-password`
+- `http://localhost:5173/reset-password` (only if the team uses this hostname)
 
 Preserve other team/deployment URLs. Add each teammate's actual origin and port as necessary. Do not replace a working deployed Site URL just to support one developer's localhost server. The form sends its current origin explicitly as `redirectTo`; that destination must be allowed in Supabase or it can fall back to the Site URL, which currently appears to point to `localhost:3000`.
 

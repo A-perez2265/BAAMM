@@ -30,7 +30,7 @@ The base commit alone does not identify uncommitted source. Recorded project res
 
 ## Live workflow
 
-Use a dedicated Supabase test project and two confirmed ordinary accounts. The learner requires at least one credit. Install the schema and [hardening migration](database-deployment.md) first. Do not use service-role keys, administrator credentials or shared team accounts for browser tests.
+By default, `tests/e2e/exchange.live.spec.js` enforces a localhost-only `E2E_SUPABASE_URL` guard targeting a local Docker-backed Supabase instance (`npx supabase start` at `http://127.0.0.1:54321`) with two confirmed ordinary accounts. The learner requires at least one credit. Install the full 11-file schema (see [README](../README.md#step-3--configure-the-database)) or [hardening migration](database-deployment.md) first. Do not use service-role keys, administrator credentials or shared team accounts for browser tests. Setting `E2E_ALLOW_HOSTED=1` is required if explicitly authorized for non-local acceptance.
 
 ```sh
 cp .env.e2e.example .env.e2e.local

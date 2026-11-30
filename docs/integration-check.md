@@ -12,8 +12,8 @@ Inspect the existing database before applying SQL:
 
 - `exchanges` must support the app statuses: pending, declined, accepted, session_completed, awaiting_confirmation, completed, issue_reported.
 - `confirm_skill_exchange` must accept `p_exchange_id uuid`, validate the signed-in learner, and atomically subtract one credit from the learner, add one to the teacher, and set the exchange to completed.
-- The exchange status migration is in `supabase/disputes_and_verification.sql`; the app confirmation RPC is in `supabase/confirm_skill_exchange.sql`. The older base `supabase/exchanges.sql` has fewer statuses; applying only that base file is insufficient.
-- The profile avatar and public text privacy SQL are separate migrations.
+- The exchange status migration is in `supabase/disputes_and_verification.sql`; the app confirmation RPC is in `supabase/confirm_skill_exchange.sql`; and the complete hardened schema + archiving rules are completed by `supabase/mvp_security_hardening.sql` and `supabase/skill_archiving.sql`. See [README](../README.md#step-3--configure-the-database) for the full 11-file fresh-project setup order, or [Database deployment](database-deployment.md) before upgrading an existing project.
+- The profile avatar and public text privacy SQL are separate migrations (`profile_avatars.sql`, `public_text_privacy.sql`).
 
 Apply `supabase/confirm_skill_exchange.sql` in the Supabase SQL Editor before testing the updated app. It adds a uniquely named RPC, preserves both legacy complete_exchange overloads, grants authenticated users execution, and requests a schema reload.
 
@@ -31,4 +31,4 @@ Confirmation now calls the uniquely named one-argument function in the repo. A m
 8. Test empty messages and zero-credit requests. Confirm an error appears and no request is created.
 
 
-The security suite uses the same confirmation RPC as the app and performs live database writes. Run it with test accounts after applying the required migrations.
+The automated security suite (`tests/test-security-suite.js`) and auth test (`tests/test-auth.js`) use the same confirmation RPC as the app and perform database writes. Both scripts enforce localhost-only URL guards and must be run against a disposable local Supabase instance (`npx supabase start`), never against hosted/production Supabase.

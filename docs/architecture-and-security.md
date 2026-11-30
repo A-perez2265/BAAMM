@@ -17,13 +17,13 @@ The [selected MVP](MVP_SCOPE.md) includes account access/recovery, profiles, own
 | Identity | Supabase Auth | Registration, email/password login, sessions and recovery |
 | Database | Supabase PostgreSQL | Persistent records, constraints, grants, RLS, state rules and atomic transactions |
 | Retained media | Supabase Storage | Existing videos retained in a private bucket with uploader/administrator reads |
-| Quality checks | ESLint, Node assertions, Playwright, disposable PostgreSQL, GitHub Actions | Local behavior and database regression evidence; production compilation |
+| Quality checks | ESLint, Node assertions, Playwright, disposable PostgreSQL (PGlite), ephemeral local Supabase CLI, GitHub Actions | Local behavior, database regression, ephemeral local Supabase security/auth verification, and production compilation |
 
 The frontend uses only the public project URL and public API key. Backend service-role credentials never belong in browser environment variables. Database functions, rather than the browser, enforce authorization and settlement.
 
 ## Data model
 
-`profiles` stores owned account display data and a protected balance/admin flag. `public_profiles` exposes only id, display name, username, bio, broad location and preset avatar to signed-in members. `skills` contains owned Teacher/Learner listings. `exchanges` links participants and skills and retains state/history. `disputes` records participant reports; `dispute_actions` records administrator explanations and timestamps. Notifications and reviews are retained schema entities; current dashboard activity derives from exchanges, and a new reviews interface is outside the MVP.
+`profiles` stores owned account display data and a protected balance/admin flag. `public_profiles` exposes only id, display name, username, bio, broad location and preset avatar to signed-in members. `skills` contains owned Teacher/Learner listings (supporting `archived_at` soft-archiving via `remove_skill` when referenced by exchanges; see [Skill archiving](skill-archiving.md)). `exchanges` links participants and skills and retains state/history. `disputes` records participant reports; `dispute_actions` records administrator explanations and timestamps. Notifications and reviews are retained schema entities; current dashboard activity derives from exchanges, and a new reviews interface is outside the MVP.
 
 ## Business process
 
@@ -58,7 +58,7 @@ Security-definer functions are owned by `postgres`, have an explicit search path
 
 Use Node 22.12+ and `npm ci`. Copy `.env.example` to `.env.local`, supply the public Supabase URL/key and run `npm run dev`. The [root README](../README.md) specifies fresh-project SQL order. For an existing project use the [deployment procedure](database-deployment.md), rather than replaying all setup scripts.
 
-Run `npm run lint`, `npm test`, `npm run test:database`, `npm run test:e2e` and `npm run build`. Install the browser once with `npm run test:e2e:install`. The SQL suite is ephemeral and requires no remote credentials or Docker. Browser regression uses a simulated backend and blocks external requests. The generated evidence describes the tested source and limitations.
+Run `npm run lint`, `npm test`, `npm run test:database`, `npm run test:e2e` and `npm run build`. Install the browser once with `npm run test:e2e:install`. The PGlite SQL suite is ephemeral and requires no remote credentials or Docker. Browser regression uses a simulated backend and blocks external requests. In CI, `local-supabase-security` spins up a disposable local Supabase CLI stack, applies all 11 SQL files, and runs `tests/test-security-suite.js` and `tests/test-auth.js` with localhost-only URL guards. The generated evidence describes the tested source and limitations.
 
 Keep environment files, local CLI state, browser auth state and raw traces out of commits. Review screenshots/reports before sharing. The live tests create fixture records and may transfer credits; use dedicated accounts and explicit authorization.
 

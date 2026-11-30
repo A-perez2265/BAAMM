@@ -55,3 +55,7 @@ The [November 3 record](verification/local-supabase-2026-11-03.json) reports 15/
 The test environment was upgraded from an existing local profile/skill snapshot. It is not a complete export of hosted configuration. Results do not certify hosted grants, actual email delivery, production deployment or exhaustive stress/load behavior. Browser signup is not part of the exchange scenario; signup is exercised separately through the real local Auth API.
 
 The [October snapshot report](profile-skill-live-results.md) remains historical evidence of the earlier metadata defect. Its failure is superseded for the tested local configuration by the November 3 regression result; hosted acceptance remains separate.
+
+## Ephemeral security & auth suites (CI & local)
+
+`tests/test-security-suite.js` and `tests/test-auth.js` also target an ephemeral local Supabase instance (`npx supabase start`) after applying all 11 SQL files via `psql "$DB_URL" -v ON_ERROR_STOP=1 -f ...`. Both scripts enforce a hard localhost-only URL guard (`127.0.0.1` / `localhost`) and exit with code `1` if pointed at a hosted URL. In CI, the `local-supabase-security` job runs both suites automatically using only the local `API_URL` and `ANON_KEY` from `supabase status -o env`, with service-role environment variables unset so `SEC-09` passes.

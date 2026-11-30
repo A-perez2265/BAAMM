@@ -10,7 +10,7 @@ Last updated: November 3, 2026.
 | Private profile read | Owner row, including balance | Owner-only profile SELECT policy |
 | Profile edit | Display name, username, bio, location, avatar | Owner RLS and column-scoped UPDATE grant |
 | Skill read | Listing fields and owner ID | Authenticated portfolio/discovery access |
-| Skill create/edit/delete | Owned listing fields | Owner RLS, restricted columns and history-preserving deletion guard/FK |
+| Skill create/edit/remove | Owned listing fields | Owner RLS, restricted columns, `remove_skill` archiving (`archived_at`) and history-preserving deletion guard/FK |
 
 Email, balances, administrator flags and video links are excluded from the public profile view. Explicit service projections supplement database policies and grants. See [the migration](../supabase/mvp_security_hardening.sql).
 

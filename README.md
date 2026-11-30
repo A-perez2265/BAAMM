@@ -179,6 +179,9 @@ VITE_SUPABASE_URL="$API_URL" VITE_SUPABASE_ANON_KEY="$ANON_KEY" node tests/test-
 node tests/profile-and-skills.live.mjs
 node tests/local-supabase-workflow.mjs
 npm run test:e2e:live
+
+# 4. Shut down and wipe the ephemeral local Docker stack when finished
+npx supabase stop --no-backup
 ```
 
 ---
@@ -319,6 +322,12 @@ GitHub Actions **never** holds or targets hosted Supabase secrets (`TEST_SUPABAS
 | **PII / Contact-Info Leakage** | Users embed email addresses, phone numbers, or street addresses in public profile bios or skill listings | Dual enforcement via `src/utils/publicTextPrivacy.js` (`assertPublicFields`) on the frontend and `supabase/public_text_privacy.sql` triggers (`profiles_public_text_privacy`, `skills_public_text_privacy`) using NFKC normalization and regex checks (including `[at]`/`(at)`/`[dot]`/`(dot)` obfuscation) |
 | **Storage Isolation & Anonymous Access** | Unauthenticated callers or other users upload/download verification videos or invoke protected RPCs/tables | `verification-videos` bucket is private (`public = false`) with legacy public/upload policies dropped and reads restricted to `${auth.uid()}/*` or `is_admin()`; `anon` is revoked from all protected tables and RPCs (`SEC-07`, `SEC-08`, `SEC-10`) |
 | **Secret Management & Supply Chain** | Accidental exposure of `service_role` keys in client bundles, vulnerable dependencies, or destructive tests hitting production | Frontend uses only public anon/publishable keys; CI runs `npm audit --audit-level=high` and greps `src/` for `service_role` JWTs; `SEC-09` verifies no `SERVICE_ROLE_KEY` exists in runtime `process.env` and confirms JWT `role === 'anon'`; mutating test scripts enforce localhost-only URLs |
+
+### Residual Risks & Operational Boundaries
+
+- **Off-platform lesson delivery:** Skill sessions take place outside the application, so settlement relies on honest teacher completion, learner confirmation, and administrator no-payment dispute mediation (`Close without payment`).
+- **Server-side admin provisioning:** Administrator privileges (`app_metadata.is_admin`) must be granted server-side via the Supabase Dashboard, service-role Admin API, or SQL Editor; existing sessions must sign out and sign back in (or refresh) for updated JWT claims to take effect.
+- **Hosted Auth email rate limits & allowlists:** Password recovery and confirmation emails depend on Supabase Auth URL allowlist configuration (`/reset-password`) and hosted Auth email rate limits (custom SMTP is recommended for production volume).
 
 ---
 

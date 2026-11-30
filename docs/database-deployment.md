@@ -4,13 +4,13 @@ Last updated: November 3, 2026.
 
 ## Fresh Supabase project
 
-The [README](../README.md#step-3--configure-the-database) specifies the SQL setup order. `base_schema.sql` defines the MVP schema for an empty project; it is not a complete export of an existing hosted environment. Auth URL settings, email confirmation and Storage configuration require environment-specific verification.
+The [README](../README.md#step-3--configure-the-database) specifies the full 11-file SQL setup order (`base_schema.sql` through `skill_archiving.sql`). `base_schema.sql` defines the MVP schema for an empty project; it is not a complete export of an existing hosted environment. Auth URL settings, email confirmation and Storage configuration require environment-specific verification.
 
-`npm run test:database` executes the documented setup order in disposable PostgreSQL with fixture Auth/Storage schemas. It does not connect to hosted Supabase.
+`npm run test:database` executes the documented 11-file setup order in disposable PostgreSQL with fixture Auth/Storage schemas. It does not connect to hosted Supabase.
 
 ## Existing project upgrade
 
-[supabase/mvp_security_hardening.sql](../supabase/mvp_security_hardening.sql) requires profiles, skills, exchanges, disputes, dispute actions and the avatar column. Do not replay the fresh-project base script into an existing database.
+[supabase/mvp_security_hardening.sql](../supabase/mvp_security_hardening.sql) requires profiles, skills, exchanges, disputes, dispute actions and the avatar column. Do not replay the fresh-project base script into an existing database. After `mvp_security_hardening.sql` is in place, apply [supabase/skill_archiving.sql](../supabase/skill_archiving.sql) per [Skill archiving](skill-archiving.md) before serving the updated frontend.
 
 The migration runs in one transaction and:
 
