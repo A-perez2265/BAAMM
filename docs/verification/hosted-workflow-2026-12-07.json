@@ -1,0 +1,148 @@
+{
+  "verification_date": "2026-12-07",
+  "started_at": "2026-12-07T18:40:43.603Z",
+  "finished_at": "2026-12-07T18:45:55.503Z",
+  "timezone": "America/Chicago",
+  "project_ref": "dqnlecjspcappaewqrre",
+  "base_commit": "1e91ec7006e9199884cbc791da9552fea453e7c1",
+  "lockfile_sha256": "4e3526a305072d65bec840ca9434e593b3f07b2aca9650101115770b35d9e953",
+  "scope": "Manual browser acceptance with two ordinary dedicated accounts, real hosted Supabase Auth/Data APIs, local Vite frontend, and read-only SQL integrity comparisons. Not an automated hosted suite or externally deployed frontend test.",
+  "frontend_origins": {
+    "teacher": "http://localhost:5174",
+    "learner": "http://127.0.0.1:5174"
+  },
+  "before": {
+    "profiles": 11,
+    "skills": 11,
+    "exchanges": 28,
+    "disputes": 2,
+    "dispute_actions": 11,
+    "credit_total": 31,
+    "non_test_balance_digest": "72cd4c2d98df888cb383947dbaab7d42",
+    "teacher": {
+      "balance": 3,
+      "earned": 0,
+      "spent": 0,
+      "is_admin": false
+    },
+    "learner": {
+      "balance": 3,
+      "earned": 0,
+      "spent": 0,
+      "is_admin": false
+    }
+  },
+  "after": {
+    "profiles": 11,
+    "skills": 12,
+    "exchanges": 29,
+    "disputes": 2,
+    "dispute_actions": 11,
+    "credit_total": 31,
+    "non_test_balance_digest": "72cd4c2d98df888cb383947dbaab7d42",
+    "teacher": {
+      "balance": 4,
+      "earned": 1,
+      "spent": 0,
+      "is_admin": false
+    },
+    "learner": {
+      "balance": 2,
+      "earned": 0,
+      "spent": 1,
+      "is_admin": false
+    },
+    "matching_exchanges": [
+      {
+        "status": "completed",
+        "skill_title": "Hosted Acceptance Guitar Cedar",
+        "archived": true
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "id": "HOST-AUTH",
+      "expected": "Dedicated test accounts authenticate and start with ordinary privileges",
+      "actual": "Teacher signed in; learner session served authenticated data. SQL identified two non-admin profiles, each with 3 credits; both dashboards showed zero earned/spent totals.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-ADMIN",
+      "expected": "Ordinary accounts cannot open the administrator view",
+      "actual": "Both /admin visits redirected to the dashboard without rendering administrator content.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-LIST",
+      "expected": "Teacher listing persists after save and reload",
+      "actual": "Hosted Acceptance Guitar Cedar saved with the selected Teacher/Music/Beginner/Online/English fields and remained in My Skills after reload.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-DISCOVERY",
+      "expected": "Learner discovers the exact teacher listing",
+      "actual": "Search returned the labeled listing, its public teacher link, and a request URL carrying its skill identifier.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-REQUEST",
+      "expected": "Learner request reaches the teacher without spending a credit",
+      "actual": "The request success message appeared and the teacher inbox displayed the matching pending request; learner balance remained 3.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-ACCEPT",
+      "expected": "Accepted state persists and settlement stays unavailable before teacher completion",
+      "actual": "Teacher acceptance survived reload. Learner dashboard showed accepted; confirmation page said the teacher must mark completion and offered no Confirm control.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-COMPLETE",
+      "expected": "Teacher completion enables learner confirmation",
+      "actual": "Teacher view moved the lesson to Waiting on learner. The learner confirmation page then showed Confirm.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-SETTLE",
+      "expected": "Learner confirms once and the settled lesson cannot be confirmed again through the UI",
+      "actual": "Exchange confirmed appeared. The completed lesson and Confirm control remained absent from the confirmation queue after reload; SQL found one matching completed exchange.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-DASHBOARD",
+      "expected": "Both balances and ledgers persist after dashboard reload",
+      "actual": "Teacher 3 to 4 credits, earned 0 to 1; learner 3 to 2 credits, spent 0 to 1. Neither dashboard showed an active test exchange.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-INTEGRITY",
+      "expected": "The transfer conserves total credits and leaves other balances unchanged",
+      "actual": "SQL: total credits remained 31; non-test balance digest remained 72cd4c2d98df888cb383947dbaab7d42. Skills 11 to 12 and exchanges 28 to 29; profiles 11, disputes 2 and dispute actions 11 unchanged.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-ARCHIVE",
+      "expected": "Removing the referenced test listing hides it while retaining completed history and balances",
+      "actual": "Remove reported preserved history. Reloaded My Skills and the public portfolio showed zero listings; exact-title search returned no results. SQL retained one completed exchange joined to its skill with archived=true; balances stayed teacher 4, learner 2.",
+      "status": "PASS"
+    },
+    {
+      "id": "HOST-SIGNOUT",
+      "expected": "Signed-out sessions cannot access protected routes",
+      "actual": "Both accounts signed out. Teacher /profile and learner /confirm visits reached the login screen without protected content.",
+      "status": "PASS"
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "fixture_policy": "Two dedicated accounts remain. One labeled listing was created and then archived through the UI; one completed exchange and its single-credit transfer remain as hosted history. No balance reset or history deletion.",
+  "provisioning_scope": "Account registration was completed outside the recorded workflow; account email ownership, public confirmation delivery and password recovery were not verified.",
+  "sensitive_data_policy": "No passwords, API keys, tokens, email addresses or private auth state included.",
+  "limits": [
+    "Administrator dispute writes and participant dispute submission were not exercised in this hosted workflow.",
+    "Hosted concurrent requests, direct replay RPC attempts and archive/request races were not exercised.",
+    "Private Storage HTTP behavior, email delivery, backup restoration, accessibility compliance and load capacity remain separate checks.",
+    "No hosted schema migrations, administrator promotions, password resets or changes to unrelated records were performed."
+  ]
+}

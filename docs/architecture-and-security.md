@@ -1,6 +1,6 @@
 # Architecture and security
 
-Last updated: November 3, 2026.
+Last updated: December 7, 2026.
 
 ## Purpose and scope
 
@@ -47,7 +47,7 @@ Either participant can report an accepted, unsettled exchange. The guarded SQL f
 | State authorization | Only designated teacher accepts/declines/marks complete; settlement/dispute states require guarded definer functions | Local SQL/API tests passed; shared request-to-confirmation browser flow succeeded |
 | Credit integrity | Exchange row lock; deterministic participant lock order; fixed one-credit transfer; replay/state/funds checks | Actual local API races passed; shared single settlement and balance conservation verified. Hosted concurrency not run |
 | Dispute integrity | Transactional submission and audited resolution; required explanation; direct table mutations denied | Injected update/audit failures prove local rollback |
-| History preservation | Skill FK and deletion guard preserve existing exchange references | Local deletion rejection test |
+| History preservation | Referenced listings archive rather than delete; skill FK and deletion guard preserve exchanges | Local API tests plus December 7 hosted archiving retained the completed exchange and unchanged balances |
 | Public text privacy | Client validation and database trigger reject recognizable contact details | Existing service cases plus direct SQL bypass attempt; pattern detection is best effort |
 | Retained videos | Bucket private; uploader/admin SELECT only; known legacy upload/public-read policies removed | Actual local Storage HTTP authorization passed; shared private bucket/policies verified. Hosted Storage HTTP not run |
 | Error handling | Auth failure retains form input; no status-only settlement fallback; RPC failures are surfaced | Simulated service/browser tests |
@@ -55,6 +55,14 @@ Either participant can report an accepted, unsettled exchange. The guarded SQL f
 Security-definer functions are owned by `postgres`, have an explicit search path and enforce session identity before effects. Ordinary users cannot choose administrator authority at signup. Existing administrative accounts must use trusted app metadata and refresh their sessions after a trusted role change.
 
 ## Reproduce and operate
+
+### Dependency security and verification scope
+
+The December 7 local dependency update resolved the six audit findings observed before remediation. The updated lockfile records React Router 7.18.7, ESLint 10.16.0, cross-spawn 7.1.2, and related dependency updates. The subsequent registry audit reported zero vulnerabilities. Lint, all five service modules, 16 PGlite cases, 25 simulated browser checks, and production compilation passed. See [current results and the dependency record](testing.md#current-local-results).
+
+The PGlite suite tests SQL permissions, state rules, sequential replay, and transactional rollback through one connection. Independent concurrency and Storage HTTP results come from separate Docker-backed Supabase verification, not PGlite or simulated browser tests. The December 7 real local follow-up passed 15 profile/skill cases, seven workflow API cases, six archiving API cases, and one two-user browser scenario; see [the local verification record](verification/local-supabase-2026-12-07.json). The December 7 shared-backend workflow additionally passed 12 manual checkpoints with two ordinary accounts, exact one-credit settlement, dashboard reloads, history-preserving archiving and signed-out route protection; see [hosted workflow evidence](verification/hosted-workflow-2026-12-07.json). Hosted concurrency and administrator dispute writes remain unexecuted. A zero-finding dependency audit does not establish complete application security.
+
+### Local setup
 
 Use Node 22.12+ and `npm ci`. Copy `.env.example` to `.env.local`, supply the public Supabase URL/key and run `npm run dev`. The [root README](../README.md) specifies fresh-project SQL order. For an existing project use the [deployment procedure](database-deployment.md), rather than replaying all setup scripts.
 
@@ -64,7 +72,7 @@ Keep environment files, local CLI state, browser auth state and raw traces out o
 
 ## Deployment and remaining limitations
 
-The frontend depends on the public-profile view and dispute RPCs. The reviewed upgrade was applied to shared Supabase on November 3, 2026; all 23 catalog checks and eleven subsequent browser checkpoints passed. The shared walkthrough used an existing administrator as teacher and a dedicated ordinary learner. Existing sessions may need refresh after trusted metadata changes. Private storage restricts old public video delivery without deleting stored media.
+The frontend depends on the public-profile view and dispute RPCs. The reviewed upgrade was applied to shared Supabase on November 3, 2026; all 23 catalog checks and eleven subsequent browser checkpoints passed. The shared walkthrough used an existing administrator as teacher and a dedicated ordinary learner. Existing sessions may need refresh after trusted metadata changes. Private storage restricts old public video delivery without deleting stored media. The December 7 hosted follow-up used two ordinary accounts and verified a new exchange through settlement, persisted ledgers, archived-listing removal and sign-out protection without modifying unrelated balances.
 
 A local export of the affected hosted definitions was captured before migration; it is not a full database backup. A verified hosted restore drill remains necessary to establish recovery capability. The fresh-project schema is an MVP baseline, not an assertion of exact hosted parity. Public signup/email delivery, recovery redirects, hosted private-video HTTP, hosted concurrency, administrator dispute writes, external frontend deployment and full accessibility compliance remain outside shared acceptance. See [current evidence](testing.md) and [shared acceptance](hosted-acceptance.md).
 

@@ -4,7 +4,7 @@
 
 ```sh
 npm run test:e2e:install  # One-time Chromium installation
-npm run test:e2e         # Five smoke checks and nineteen regression checks
+npm run test:e2e         # Five smoke checks and twenty regression checks
 npm run test:e2e:profiles # Regression project
 npm run test:e2e:report  # Local HTML report
 ```
@@ -43,10 +43,16 @@ Live execution requires explicit dedicated credentials and data-write opt-in. Mi
 
 The test creates a Teacher listing, discovers it as the learner, sends a request, accepts and marks completion as the teacher, confirms as the learner and checks persisted dashboard balance/ledger changes. It starts with existing accounts and does not verify signup, email delivery, real instruction, disputes or simultaneous requests.
 
-Runs use one worker and no automatic retry because confirmation spends a credit. Listings, exchanges and credit changes remain as test-environment audit history. Listings referenced by exchanges cannot be removed through the MVP. Authorize fixture retention and any environment reset before execution.
+Runs use one worker and no automatic retry because confirmation spends a credit. Listings, exchanges and credit changes remain as test-environment audit history. Removing a listing referenced by an exchange archives it while preserving the exchange and its skill details; it does not delete the history. Authorize fixture retention and any environment reset before execution.
 
 The automated live runner has been executed against Docker-backed Supabase. A separate manual two-session browser exchange walkthrough passed against shared Supabase on November 3, 2026, using an administrator acting as teacher and a dedicated ordinary learner. See [Shared Supabase acceptance](hosted-acceptance.md) for its procedure, actual results and scope limits. This manual result does not represent a hosted execution of the automated runner.
 
 ## Recorded local integration
 
 The exchange workflow passed against Docker-backed Supabase on November 3, 2026. It used real local Auth and API calls, transferred one credit and verified persisted dashboard/ledger changes in independent browser sessions. See [the local verification record](verification/local-supabase-2026-11-03.json). The subsequent shared-backend manual walkthrough is recorded separately above.
+
+## Current hosted manual acceptance
+
+On December 7, 2026, two ordinary dedicated accounts passed 12 manual checkpoints through the local Vite frontend connected to shared Supabase. The workflow covered exact-listing discovery, request, acceptance, teacher completion, learner confirmation, persisted dashboards, administrator denial, referenced-listing archiving, and signed-out protected routes. Teacher credits changed 3 to 4 and learner credits 3 to 2; read-only SQL confirmed one completed exchange and unchanged non-test balances. The listing was archived through the UI with the exchange preserved. See [the dated hosted record](verification/hosted-workflow-2026-12-07.json).
+
+This is a manual hosted run, not a hosted execution of the automated Playwright suite. Email delivery, direct hostile API calls, concurrency, administrator dispute writes and external frontend hosting remain separate checks. The dedicated accounts and completed test history remain in hosted Supabase.

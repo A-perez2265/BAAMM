@@ -1,5 +1,33 @@
 # Shared Supabase deployment and browser acceptance
 
+## Current hosted workflow
+
+Date: December 7, 2026. Application baseline: `1e91ec7006e9199884cbc791da9552fea453e7c1` with the reviewed local dependency update. The [workflow record](verification/hosted-workflow-2026-12-07.json) identifies the lockfile hash and all 12 expected/actual checkpoints. The preceding [configuration inspection](verification/hosted-preflight-2026-12-07.json) passed 29 read-only assertions after the project recovered from a temporary connection failure; its cause was not established.
+
+Two dedicated ordinary accounts used separate browser sessions at `http://localhost:5174` and `http://127.0.0.1:5174`, both connected to shared hosted Supabase. Teacher sign-in and authenticated learner access succeeded. SQL confirmed non-admin privileges for both, and both administrator-route attempts redirected to the dashboard. Account creation preceded this recorded workflow; email ownership, confirmation delivery and password recovery were not verified.
+
+The teacher created **Hosted Acceptance Guitar Cedar**. The listing persisted after reload, appeared in learner discovery, and opened the matching request form. The learner submitted one request; teacher acceptance persisted, and learner confirmation remained unavailable until teacher completion. One learner confirmation completed the exchange. Its confirmation control remained absent after reload, and both dashboards showed the persisted balances and ledger totals below.
+
+| Value | Before exchange | After exchange and archiving |
+| --- | --- | --- |
+| Teacher balance | 3 | 4 |
+| Teacher credits earned | 0 | 1 |
+| Learner balance | 3 | 2 |
+| Learner credits spent | 0 | 1 |
+| Total profile credits | 31 | 31 |
+| Non-test balance digest | `72cd4c2d98df888cb383947dbaab7d42` | Unchanged |
+| Matching completed test exchanges | 0 | 1 |
+| Skills, including archived history | 11 | 12 |
+| Exchanges | 28 | 29 |
+
+The teacher then removed the used test listing through My Skills. Removal reported that history was preserved. The listing stayed absent from reloaded My Skills, exact-title discovery and the public portfolio. Read-only SQL confirmed `archived_at` was set while the matching exchange remained `completed` and balances remained 4 and 2. Profile count stayed 11, dispute count 2 and audit-action count 11. The unchanged non-test balance digest establishes balance preservation for other members during this workflow, not every possible property of unrelated data.
+
+All **12 manual checkpoints passed**, including sign-out and subsequent protected-route visits for both accounts. The two accounts, archived skill, completed exchange and single-credit transfer remain in shared Supabase. No schema migration, administrator promotion, password reset, balance reset or unrelated-record mutation was performed.
+
+This run does not establish hosted email/recovery, private Storage HTTP delivery, simultaneous requests, direct replay-RPC denial, archive/request races, participant dispute submission or administrator dispute closure. Those behaviors have separate local evidence or require additional hosted acceptance. The frontend ran locally; external frontend deployment was not tested. Passwords, email addresses, API keys, tokens and private auth state are excluded from the verification record.
+
+## Historical deployment November 3 2026
+
 Date: November 3, 2026. Application baseline: `b97170d57a5ba63034211d40cd37a2aa785b6b59`.
 
 ## Completed deployment verification

@@ -48,7 +48,11 @@ The runner writes local browser credentials to ignored `.env.e2e.local` and refu
 
 Fixture accounts, exchange/dispute history and the retained test object remain in the local environment. Private credential files and raw reports are stored under ignored `.local-deliverables/supabase-tests/`. Do not commit them. Resetting or deleting retained fixtures requires a separate cleanup decision.
 
-## Recorded results and limits
+## Current local verification
+
+The [December 7 verification record](verification/local-supabase-2026-12-07.json) reports 15/15 profile/skill API cases, 7/7 workflow API cases, 6/6 additional archiving API cases, and one passing two-user browser exchange against the updated dependency graph. The existing local stack was retained and its missing skill-archiving migration applied after a local public-schema snapshot. Three profile/skill fixture accounts were removed with cleanup verified; workflow accounts and history remain local. Email confirmation is disabled locally, and no hosted acceptance is implied. The archiving API checks do not establish concurrent removal/request behavior.
+
+## Historical results and limits
 
 The [November 3 record](verification/local-supabase-2026-11-03.json) reports 15/15 profile/skill API cases, 7/7 workflow API cases and one complete browser workflow. It includes source hashes, environment, expected/actual results and before/after browser balances. These results apply to merged commit `7e994b9` plus the recorded uncommitted compatibility/test changes.
 
