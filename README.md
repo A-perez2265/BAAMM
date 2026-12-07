@@ -2,7 +2,9 @@
 
 A social skill-sharing web application where members earn platform credits by teaching skills and spend credits to learn from other members. Each new account receives **3 starting credits**, and each normally completed lesson transfers **1 credit** from learner to teacher regardless of session duration.
 
-**Team:** BAAMM &nbsp;|&nbsp; **Institution:** Texas A&M University–San Antonio &nbsp;|&nbsp; **Project Management:** Jira
+**Team:** BAAMM &nbsp;|&nbsp; **Institution:** Texas A&M University–San Antonio &nbsp;|&nbsp; **Project Management:** [Jira](https://baamm-tamusa.atlassian.net/jira/software/projects/SCRUM/boards/1)
+
+[Project documentation index](docs/FINAL_SUBMISSION.md) — setup, user guide, technical design, verification, and team contribution records.
 
 ---
 
@@ -25,7 +27,7 @@ SkillSwap replaces direct one-to-one skill bartering and monetary payments with 
 
 | Layer | Technology | Role in Project |
 |---|---|---|
-| Frontend UI & Routing | React 19, React Router v7 | Component-based SPA across 9 application routes |
+| Frontend UI & Routing | React 19, React Router v7 | Component-based SPA with nine page modules |
 | Build & Dev Server | Vite 8 | Fast local HMR development server and production bundling |
 | Backend & Auth | Supabase (PostgreSQL, Auth, Storage) | Authentication, row-level authorization, stored procedures, private media storage |
 | Database Security | PostgreSQL RLS, Column Grants, Triggers, `SECURITY DEFINER` RPCs | Multi-tenant isolation, state-machine enforcement, atomic credit settlement |
@@ -37,6 +39,7 @@ SkillSwap replaces direct one-to-one skill bartering and monetary payments with 
 
 | Document | Focus |
 |---|---|
+| [Project Documentation Index](docs/FINAL_SUBMISSION.md) | Consolidated setup, design, verification, and contribution references |
 | [MVP Specification](docs/MVP_SCOPE.md) | Functional requirements, business rules, state transitions, and acceptance criteria |
 | [Architecture & Security](docs/architecture-and-security.md) | System layers, security controls, residual risks, and operational limits |
 | [Database Deployment](docs/database-deployment.md) | Fresh setup vs. existing-database upgrade, preflight checks, and recovery |
@@ -159,7 +162,7 @@ npm run test:e2e:report   # Opens the local Playwright HTML report
 
 #### Ephemeral Local Supabase Security & Live Integration Tests
 
-Mutating scripts (`tests/test-security-suite.js`, `tests/test-auth.js`, `tests/profile-and-skills.live.mjs`, `tests/local-supabase-workflow.mjs`, and `tests/e2e/exchange.live.spec.js`) enforce **localhost-only guards** so they cannot accidentally write test data to hosted/production Supabase:
+Security/auth and API workflow scripts reject hosted targets. The browser live workflow also defaults to localhost; a non-local target requires the explicit `E2E_ALLOW_HOSTED=1` override and dedicated test configuration. See [Browser testing](docs/browser-testing.md#live-workflow). Routine regression uses simulated responses and makes no hosted writes.
 
 ```bash
 # 1. Start a disposable local Supabase stack (requires Docker)
@@ -239,7 +242,7 @@ The Dashboard (`DashboardPage.jsx`) summarizes your current **Available Balance*
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                        Browser (React 19 + Vite)                        │
 │                                                                         │
-│  src/pages/ (9 routes) ──► src/components/ ──► src/services/            │
+│  src/pages/            ──► src/components/ ──► src/services/            │
 │  (Dashboard, Search,       (Auth, Register,    (discovery, exchange,    │
 │   Profile, Skills,          DisputeModal,       profile, skill,         │
 │   Request, Incoming,        SkillCard/Form,     passwordRecovery)       │
@@ -299,13 +302,13 @@ Every push and pull request to `main` triggers **7 automated jobs** in [`.github
 | `test` | All 5 `tests/*.mjs` integration modules | Isolated Vite SSR with mocked Supabase client |
 | `security-scan` | `npm audit --audit-level=high` + `src/` grep for `service_role` JWT patterns | Dependency CVE check & secret-leak guard |
 | `browser` | `npm run test:e2e` (Chromium Playwright) | Isolated dev server (`http://127.0.0.1:4178`) with intercepted/mocked backend; uploads evidence artifacts |
-| `database` | `npm run test:database` (`tests/database-security.mjs`) | Disposable in-memory PGlite running all 11 SQL files + 16 RLS/concurrency/rollback assertions |
+| `database` | `npm run test:database` (`tests/database-security.mjs`) | Disposable PGlite running all 11 SQL files and 16 setup/authorization/state/rollback cases through one connection; no concurrent-session verification |
 | `local-supabase-security` | `supabase init --force`, `supabase start`, `psql` migration of all 11 SQL files, `tests/test-security-suite.js`, `tests/test-auth.js` | Ephemeral Docker-backed local Supabase CLI stack; uses only local `API_URL` and `ANON_KEY` with service-role env vars unset |
 | `build` | `npm run build` (depends on `lint`, `test`, `browser`, `database`) | Compiles production bundle into `dist/` using non-secret stub env vars |
 
 #### Production Database Protection (Localhost-Only Isolation)
 
-GitHub Actions **never** holds or targets hosted Supabase secrets (`TEST_SUPABASE_URL` / `TEST_SUPABASE_PUBLISHABLE_KEY` and the old `live-security` job were removed). Additionally, all mutating test scripts enforce local-only execution:
+The checked-in GitHub Actions workflow provisions local Supabase and passes its local URL/public key to the security/auth suites. The previous hosted-secret inputs and manual `live-security` job were removed from the workflow. Test target restrictions are:
 - `tests/test-security-suite.js` and `tests/test-auth.js` reject any `VITE_SUPABASE_URL` that does not match `/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/`.
 - `tests/profile-and-skills.live.mjs` and `tests/local-supabase-workflow.mjs` read `.local-supabase/runtime.json` and assert `API_URL === 'http://127.0.0.1:54321'` and `DB_URL` hostname `127.0.0.1`.
 - `tests/e2e/exchange.live.spec.js` skips unless `E2E_LIVE=1` and rejects non-local `E2E_SUPABASE_URL` values unless `E2E_ALLOW_HOSTED=1` is explicitly provided.
@@ -321,10 +324,20 @@ GitHub Actions **never** holds or targets hosted Supabase secrets (`TEST_SUPABAS
 | **Credit Double-Spend & Race Conditions** | Simultaneous confirmation clicks, replayed RPC calls, or teacher/learner role spoofing drain or inflate credits | `confirm_skill_exchange` locks the exchange row `FOR UPDATE` and participant `profiles` rows in deterministic `ORDER BY id` order; enforces learner identity, `session_completed` state, active-dispute check, and `credits_balance >= 1`; `guard_exchange_write` restricts direct table state transitions; `remove_skill` uses `FOR UPDATE` + `FOR SHARE` locking with `protect_exchange_skill_history` |
 | **PII / Contact-Info Leakage** | Users embed email addresses, phone numbers, or street addresses in public profile bios or skill listings | Dual enforcement via `src/utils/publicTextPrivacy.js` (`assertPublicFields`) on the frontend and `supabase/public_text_privacy.sql` triggers (`profiles_public_text_privacy`, `skills_public_text_privacy`) using NFKC normalization and regex checks (including `[at]`/`(at)`/`[dot]`/`(dot)` obfuscation) |
 | **Storage Isolation & Anonymous Access** | Unauthenticated callers or other users upload/download verification videos or invoke protected RPCs/tables | `verification-videos` bucket is private (`public = false`) with legacy public/upload policies dropped and reads restricted to `${auth.uid()}/*` or `is_admin()`; `anon` is revoked from all protected tables and RPCs (`SEC-07`, `SEC-08`, `SEC-10`) |
-| **Secret Management & Supply Chain** | Accidental exposure of `service_role` keys in client bundles, vulnerable dependencies, or destructive tests hitting production | Frontend uses only public anon/publishable keys; CI runs `npm audit --audit-level=high` and greps `src/` for `service_role` JWTs; `SEC-09` verifies no `SERVICE_ROLE_KEY` exists in runtime `process.env` and confirms JWT `role === 'anon'`; mutating test scripts enforce localhost-only URLs |
+| **Secret Management & Supply Chain** | Accidental exposure of `service_role` keys in client bundles, vulnerable dependencies, or destructive tests hitting production | Frontend uses only public anon/publishable keys; CI runs `npm audit --audit-level=high` and greps `src/` for `service_role` JWTs; `SEC-09` verifies no `SERVICE_ROLE_KEY` exists in runtime `process.env` and confirms JWT `role === 'anon'`; security/auth and local API runners reject hosted targets; browser live acceptance requires an explicit override for non-local targets |
+
+### Current Local Verification
+
+On December 7, 2026, compatible dependency updates resolved the six reported audit findings; the updated dependency audit reported **0 vulnerabilities**. Lint, all five service modules, **16/16** PGlite database cases, **25/25** simulated browser checks, and the production build passed. The build retains a bundle-size warning. The [dated results](docs/testing.md#current-local-results) identify the lockfile and execution scope. Subsequent real local Supabase checks passed: 15 profile/skill cases, seven workflow API cases, six archiving API cases, and one two-user browser exchange. See [local Supabase verification](docs/verification/local-supabase-2026-12-07.json).
+
+PGlite models Auth/Storage schemas and executes through one connection. Simulated browser tests exercise UI behavior with intercepted responses. Neither establishes real email delivery, Storage HTTP authorization, backend persistence through the live API, or independent concurrent-session behavior. Real local and shared-backend results remain separately dated in [Testing](docs/testing.md).
+
+The December 7 hosted browser workflow passed **12/12** manual checkpoints with two ordinary test accounts. Teacher credits changed **3 → 4** and learner credits **3 → 2**; the corresponding ledgers persisted after reload. The used test listing was archived while its completed exchange remained intact. SQL confirmed unchanged total credits and unchanged balances for other members. The [hosted verification record](docs/verification/hosted-workflow-2026-12-07.json) identifies the retained test history and verification limits. This run used a local frontend connected to hosted Supabase.
 
 ### Residual Risks & Operational Boundaries
 
+- **Deferred features:** Video verification and public playback, chat, scheduling, payments, variable pricing, and expanded dispute outcomes are outside the selected MVP. The private legacy-video bucket does not imply a current upload workflow.
+- **Release acceptance:** Environment-specific hosted email/Storage/concurrency/admin-write acceptance, local concurrent archive/request behavior, backup restoration, and full accessibility verification remain separate checks. See [outstanding verification](docs/testing.md#outstanding-verification).
 - **Off-platform lesson delivery:** Skill sessions take place outside the application, so settlement relies on honest teacher completion, learner confirmation, and administrator no-payment dispute mediation (`Close without payment`).
 - **Server-side admin provisioning:** Administrator privileges (`app_metadata.is_admin`) must be granted server-side via the Supabase Dashboard, service-role Admin API, or SQL Editor; existing sessions must sign out and sign back in (or refresh) for updated JWT claims to take effect.
 - **Hosted Auth email rate limits & allowlists:** Password recovery and confirmation emails depend on Supabase Auth URL allowlist configuration (`/reset-password`) and hosted Auth email rate limits (custom SMTP is recommended for production volume).

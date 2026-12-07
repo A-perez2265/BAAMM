@@ -1,0 +1,92 @@
+{
+  "observed_at": "2026-12-07T18:25:22.877329+00:00",
+  "project_ref": "dqnlecjspcappaewqrre",
+  "target": "https://dqnlecjspcappaewqrre.supabase.co",
+  "scope": "Read-only hosted dashboard, catalog-query attempt, and public API diagnostics. No schema changes, fixture creation, credit transfers, or credential changes.",
+  "dashboard_status": "Unhealthy",
+  "configuration_checks": {
+    "status": "BLOCKED",
+    "query_scope": "Catalog security assertions, archiving prerequisites, aggregate record counts and balance digest",
+    "error_code": "28P01",
+    "error": "password authentication failed for user \"postgres\"",
+    "assertion_results": null
+  },
+  "public_api_diagnostics": [
+    {
+      "path": "/auth/v1/health",
+      "status": 526,
+      "scope": "Read-only service health request; no credential supplied beyond configured public API key"
+    },
+    {
+      "path": "/rest/v1/",
+      "status": 401,
+      "message": "Secret API key required",
+      "scope": "REST root metadata request; inconclusive for authenticated application access"
+    }
+  ],
+  "runtime_acceptance": {
+    "status": "NOT_RUN",
+    "reason": "Read-only preflight passed following recovery; dedicated hosted test-account setup required for the next workflow.",
+    "scope": "Status at the end of the read-only preflight; subsequent workflow recorded separately."
+  },
+  "credential_rotation_performed": false,
+  "recovery_observation": {
+    "observed_at": "2026-12-07T18:28:00.412410+00:00",
+    "dashboard_status": "Healthy",
+    "recovery_actions_performed": [],
+    "cause": "Not established; service recovered between inspections without a restart, credential reset, or schema change by this testing session.",
+    "configuration_checks": {
+      "status": "PASS",
+      "passed": 29,
+      "total": 29,
+      "checks": {
+        "archive_rpc": true,
+        "feature_rls": true,
+        "storage_rls": true,
+        "archive_column": true,
+        "guard_triggers": true,
+        "rpc_permissions": true,
+        "no_anon_profiles": true,
+        "skill_history_fk": true,
+        "rpc_owners_definer": true,
+        "video_bucket_private": true,
+        "no_direct_audit_write": true,
+        "admin_trusted_metadata": true,
+        "exchange_status_update": true,
+        "no_direct_admin_update": true,
+        "private_storage_policy": true,
+        "profile_display_update": true,
+        "archive_request_trigger": true,
+        "archive_rpc_permissions": true,
+        "no_anon_public_profiles": true,
+        "no_direct_credit_update": true,
+        "safe_profile_projection": true,
+        "archive_column_protected": true,
+        "no_direct_dispute_insert": true,
+        "no_direct_dispute_update": true,
+        "archive_rpc_owner_definer": true,
+        "active_dispute_unique_index": true,
+        "no_exchange_identity_update": true,
+        "authenticated_public_profiles": true,
+        "legacy_storage_writes_removed": true
+      }
+    },
+    "data_integrity": {
+      "skills": 11,
+      "disputes": 2,
+      "profiles": 9,
+      "exchanges": 28,
+      "credit_total": 25,
+      "balance_digest": "72cd4c2d98df888cb383947dbaab7d42",
+      "dispute_actions": 11
+    },
+    "scope": "Read-only catalog and aggregate checks. Does not establish authenticated runtime workflows."
+  },
+  "subsequent_runtime_acceptance": {
+    "status": "PASS",
+    "record": "hosted-workflow-2026-12-07.json",
+    "passed_checkpoints": 12,
+    "total_checkpoints": 12,
+    "scope": "Two ordinary accounts, real hosted exchange/settlement, listing archiving, dashboards and sign-out; limits documented in the workflow record."
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "verification_date": "2026-12-07",
+  "base_commit": "1e91ec7006e9199884cbc791da9552fea453e7c1",
+  "target": "http://127.0.0.1:54321",
+  "lockfile_sha256": "4e3526a305072d65bec840ca9434e593b3f07b2aca9650101115770b35d9e953",
+  "sql_sha256": {
+    "admin_grant_credits.sql": "fa1ed8645cf1db328cd0440c189f51d9ba34e40ca21840e80e9732c02c0ad46b",
+    "base_schema.sql": "c3cfc270fd4e2c1b352e6faae9dd01f397357ba50e55a02613620a7239ffa18b",
+    "confirm_skill_exchange.sql": "e8936e40a0aa8496e523437334b53073d0c86f673f49db2059a02e9b498767a8",
+    "dispute_actions.sql": "935412788b8e0e0b542f42a721896bc9167e1d7e0e74e28de3bf99ea37c51221",
+    "disputes_and_verification.sql": "475ca8147b992d3148dafcede3e2ce9298a14934dae6e1303f413816333bce45",
+    "exchanges.sql": "9f12f2a6370c27b665008798e39433502e394369a2a92d901e3ad5a6c9ce8eaa",
+    "mvp_security_hardening.sql": "93b0953e27a75e3d8253cdfc0afd697bc0d19f32697f993e78d801eea1331748",
+    "profile_avatars.sql": "b6c5b32c4bd730997863fadc94c5789b226b16ef939752a9f4cd125cdf4e2109",
+    "profile_credit_transfers.sql": "37a6617808d8c21855ddc57aa184bdb023f9f80d018b27e81542b87e14c7b62a",
+    "public_text_privacy.sql": "37a39e9022c7a5c3b33e912afbfae915b320e94f3c25fa39440a4bb1e72fe88b",
+    "skill_archiving.sql": "8071b2ae47db9b9a2a6f50fe0734e348fcc8bf0f3a6b375dad0b75f1acd90bb4"
+  },
+  "scope": "Real Docker-backed local Supabase Auth, Data API, Storage HTTP, concurrent sessions, and a two-user browser exchange. Hosted Supabase not tested.",
+  "setup": "Existing local snapshot retained; public schema snapshot saved locally and missing skill_archiving.sql applied to local container only. No reset or volume deletion.",
+  "profile_skills": {
+    "startedAt": "2026-12-07T18:18:59.625Z",
+    "finishedAt": "2026-12-07T18:19:01.044Z",
+    "results": [
+      {
+        "id": "LIVE-PRF-01",
+        "scenario": "Signup provisions distinct non-admin profiles with three credits",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-02",
+        "scenario": "Own profile changes persist on a separate read",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-03",
+        "scenario": "Cross-user profile update is denied and preserves the target row",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-04",
+        "scenario": "Ordinary user cannot change own credits_balance",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-05",
+        "scenario": "Ordinary user cannot change own is_admin",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-06",
+        "scenario": "Duplicate username is rejected without modifying the profile",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-07",
+        "scenario": "Direct profile API write cannot bypass email privacy validation",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-01",
+        "scenario": "Own skill creation, editing, and deletion persist on separate reads",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-02",
+        "scenario": "Skill insertion cannot spoof another owner",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-03",
+        "scenario": "Cross-user skill update is denied and preserves the record",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-04",
+        "scenario": "Cross-user skill delete is denied and preserves the record",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-05",
+        "scenario": "Own skill cannot be reassigned to another user",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-06",
+        "scenario": "Database rejects unsupported listing types",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-SKL-07",
+        "scenario": "Direct skill API write cannot bypass email privacy validation",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      },
+      {
+        "id": "LIVE-PRF-08",
+        "scenario": "User-editable metadata cannot grant administrator privileges",
+        "status": "PASS",
+        "actual": "All assertions passed."
+      }
+    ],
+    "cleanupErrors": [],
+    "fixturesRemoved": 3
+  },
+  "workflow_api": {
+    "startedAt": "2026-12-07T18:19:01.259Z",
+    "finishedAt": "2026-12-07T18:19:03.839Z",
+    "cases": [
+      {
+        "id": "LOCAL-AUTH",
+        "expected": "Real local signup/login yields three credits; editable metadata cannot grant admin",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-SETTLEMENT",
+        "expected": "Only learner confirms; one credit moves and replay is rejected",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-CONCURRENT-REPLAY",
+        "expected": "Five independent authenticated requests settle one exchange exactly once",
+        "actual": "One success, four rejections; learner 1, teacher 5",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-LAST-CREDIT",
+        "expected": "Competing exchanges cannot spend the same final credit",
+        "actual": "One settlement, one insufficient-funds rejection; learner 0, teacher 6",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-DISPUTE",
+        "expected": "Participant report blocks confirmation; admin closure is audited without payment",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-DISPUTE-RACE",
+        "expected": "Confirmation and reporting serialize to one valid outcome",
+        "actual": "One success, one rejection; resulting exchange completed",
+        "status": "PASS"
+      },
+      {
+        "id": "LOCAL-STORAGE",
+        "expected": "Public URL denied; uploader/admin downloads succeed; unrelated download denied",
+        "actual": "Public HTTP 400; owner/admin permitted; unrelated member denied",
+        "status": "PASS"
+      }
+    ],
+    "retainedFixtureCount": 6,
+    "fixturePolicy": "Synthetic accounts, skill/exchange/dispute history and one storage object retained in local test database."
+  },
+  "archiving_api": {
+    "startedAt": "2026-12-07T18:20:07.536Z",
+    "finishedAt": "2026-12-07T18:20:08.109Z",
+    "scope": "Real local Auth/Data API checks using dedicated local fixtures; no hosted changes and no concurrent archive/request race tested.",
+    "cases": [
+      {
+        "id": "LOCAL-ARCHIVE-OWNERSHIP",
+        "expected": "Non-owner removal and direct archive-column writes are denied",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      },
+      {
+        "id": "LOCAL-ARCHIVE-HISTORY",
+        "expected": "Owner removal archives a referenced listing and preserves its exchange details",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      },
+      {
+        "id": "LOCAL-ARCHIVE-ACTIVE",
+        "expected": "Archived listing is absent from active queries and repeated removal remains safe",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      },
+      {
+        "id": "LOCAL-ARCHIVE-REQUEST",
+        "expected": "Direct API request for the archived listing is rejected",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      },
+      {
+        "id": "LOCAL-ARCHIVE-COMPLETE",
+        "expected": "Existing archived-skill exchange completes with exactly one credit transferred",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      },
+      {
+        "id": "LOCAL-ARCHIVE-UNUSED",
+        "expected": "Owner removal deletes an unused listing",
+        "status": "PASS",
+        "actual": "All assertions passed"
+      }
+    ]
+  },
+  "browser": {
+    "startedAt": "2026-12-07T18:19:06.444Z",
+    "finishedAt": "2026-12-07T18:19:19.651Z",
+    "status": "passed",
+    "scenario": "E2E-EXCHANGE: teacher listing to learner confirmation and persisted dashboard credits",
+    "before": {
+      "teacher": {
+        "balance": 3,
+        "earned": 0,
+        "spent": 0
+      },
+      "learner": {
+        "balance": 3,
+        "earned": 0,
+        "spent": 0
+      }
+    },
+    "after": {
+      "teacher": {
+        "balance": 4,
+        "earned": 1,
+        "spent": 0
+      },
+      "learner": {
+        "balance": 2,
+        "earned": 0,
+        "spent": 1
+      }
+    },
+    "fixturePolicy": "Local listing, completed exchange, and one-credit transfer retained. Later local archiving checks transfer one additional credit between the same dedicated accounts."
+  },
+  "limitations": [
+    "No hosted configuration or data changed.",
+    "Local Auth has confirmation email disabled; public email delivery and recovery were not tested.",
+    "Archiving checks do not establish concurrent request/removal races.",
+    "No exhaustive load, accessibility, backup restore, or externally deployed frontend acceptance."
+  ]
+}

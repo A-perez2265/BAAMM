@@ -1,0 +1,373 @@
+{
+  "verification_date": "2026-12-07",
+  "timezone": "America/Chicago",
+  "base_commit": "1e91ec7006e9199884cbc791da9552fea453e7c1",
+  "tested_changes": "Uncommitted package-lock.json dependency update; package.json, application source and SQL unchanged by the dependency update.",
+  "lockfile_sha256": "4e3526a305072d65bec840ca9434e593b3f07b2aca9650101115770b35d9e953",
+  "environment": {
+    "node": "24.3.0",
+    "npm": "11.4.2",
+    "platform": "macOS"
+  },
+  "dependency_versions": {
+    "react-router": "7.18.7",
+    "react-router-dom": "7.18.7",
+    "eslint": "10.16.0",
+    "@eslint/config-array": "0.23.7",
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.10",
+    "brace-expansion": "5.1.4",
+    "set-cookie-parser": "2.7.3",
+    "@isaacs/nonrecursive-glob-match": "1.1.0"
+  },
+  "command_results": [
+    {
+      "command": "npm audit fix",
+      "status": "PASS",
+      "result": "Zero vulnerabilities after dependency resolution",
+      "evidence": "Local terminal output"
+    },
+    {
+      "command": "npm run lint",
+      "status": "PASS",
+      "result": "No ESLint errors",
+      "evidence": "Local terminal output"
+    },
+    {
+      "command": "npm test",
+      "status": "PASS",
+      "result": "All five service/utility modules passed, including ten supplemental profile/skill cases",
+      "scope": "Simulated Supabase responses",
+      "evidence": "Local terminal output"
+    },
+    {
+      "command": "npm run test:database",
+      "status": "PASS",
+      "passed": 16,
+      "total": 16,
+      "evidence": "Generated local database-matrix.json"
+    },
+    {
+      "command": "npm run test:e2e",
+      "status": "PASS",
+      "passed": 25,
+      "total": 25,
+      "evidence": "Generated local browser-matrix.json"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS_WITH_WARNING",
+      "result": "Production build completed; main JavaScript 579.77 kB, gzip 163.76 kB; chunk exceeds default 500 kB warning threshold",
+      "evidence": "Local terminal output"
+    },
+    {
+      "command": "Real local Supabase verification",
+      "status": "NOT_RUN",
+      "result": "Not rerun during this dependency update"
+    },
+    {
+      "command": "Hosted Supabase acceptance and GitHub Actions for local update",
+      "status": "NOT_RUN",
+      "result": "No hosted migration, test writes, or push performed"
+    }
+  ],
+  "audit": {
+    "command": "npm audit --json",
+    "observed_at": "2026-12-07T18:08:05.237765+00:00",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "scope": "Registry advisory snapshot for the updated dependency graph; not a complete application security assessment"
+  },
+  "database": {
+    "started_at": "2026-12-07T17:54:57.736Z",
+    "finished_at": "2026-12-07T17:55:00.714Z",
+    "scope": "Disposable PostgreSQL with fixture Auth/Storage schemas. No hosted configuration, real authentication, HTTP storage access, or concurrent-session verification.",
+    "cases": [
+      {
+        "id": "DB-SETUP",
+        "expected": "Fresh-project SQL applies in the documented order",
+        "actual": "All 11 SQL files executed successfully",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-SIGNUP",
+        "expected": "Signup grants three credits and ignores editable administrator metadata",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-ADMIN",
+        "expected": "User metadata cannot make is_admin() true",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-PRIVATE",
+        "expected": "Own private profile readable; another user’s balance hidden; safe portfolio visible",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-PROFILE-WRITES",
+        "expected": "Own safe edit succeeds; direct credit/admin changes and cross-user edits fail",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-OWNERSHIP",
+        "expected": "Cross-user skill mutation and ownership reassignment are blocked",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-REQUEST",
+        "expected": "Request requires funds and a real teacher listing owned by the named teacher",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-STATES",
+        "expected": "Only teacher accepts/completes; direct settlement and participant changes fail",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-SETTLEMENT",
+        "expected": "Only learner settles; one credit moves; replay fails without balance changes",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-HISTORY",
+        "expected": "A skill with retained exchange history cannot be removed",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-DISPUTE-ROLLBACK",
+        "expected": "Failure to block exchange rolls back dispute insertion",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-DISPUTE",
+        "expected": "Either participant reports once; confirmation is blocked without changing balances",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-AUDIT-ROLLBACK",
+        "expected": "Audit insertion failure rolls back administrator resolution",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-RESOLUTION",
+        "expected": "Admin explanation required; closure audited once with no credit transfer or reopening",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-ARCHIVE",
+        "expected": "Only the owner removes skills; history archives, unused skills delete, and existing exchanges finish",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      },
+      {
+        "id": "DB-VIDEO",
+        "expected": "Bucket private; uploader/admin reads allowed; other users and anonymous RPC denied",
+        "actual": "All assertions passed",
+        "status": "PASS"
+      }
+    ]
+  },
+  "browser": {
+    "started_at": "2026-12-07T17:55:03.313Z",
+    "finished_at": "2026-12-07T17:55:50.999Z",
+    "base_commit": "1e91ec7006e9199884cbc791da9552fea453e7c1",
+    "scope": "Browser UI checks. Regression project uses synthetic sessions and simulated Supabase; no real backend verification.",
+    "cases": [
+      {
+        "scenario": "SMOKE: signed-out visitor to /profile reaches login",
+        "project": "smoke",
+        "expected": "signed-out visitor to /profile reaches login",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SMOKE: signed-out visitor to /skills reaches login",
+        "project": "smoke",
+        "expected": "signed-out visitor to /skills reaches login",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SMOKE: signed-out visitor to /incoming reaches login",
+        "project": "smoke",
+        "expected": "signed-out visitor to /incoming reaches login",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SMOKE: signed-out visitor to /confirm reaches login",
+        "project": "smoke",
+        "expected": "signed-out visitor to /confirm reaches login",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SMOKE: mobile login has labelled fields and fits the viewport",
+        "project": "smoke",
+        "expected": "mobile login has labelled fields and fits the viewport",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SIGNUP-CONFIRM: registration needs no video and explains email confirmation",
+        "project": "regression",
+        "expected": "registration needs no video and explains email confirmation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SIGNUP-ERROR: registration needs no video and retains input on Auth failure",
+        "project": "regression",
+        "expected": "registration needs no video and retains input on Auth failure",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "ADMIN-DENY: user metadata cannot bypass a denied administrator RPC",
+        "project": "regression",
+        "expected": "user metadata cannot bypass a denied administrator RPC",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SEARCH-INTEGRATION: teacher profile links, request selection and empty-tag fallback survive the merged search update",
+        "project": "regression",
+        "expected": "teacher profile links, request selection and empty-tag fallback survive the merged search update",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-01: profile save persists after reload and navigation",
+        "project": "regression",
+        "expected": "profile save persists after reload and navigation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-02: server failure preserves profile edits and permits retry",
+        "project": "regression",
+        "expected": "server failure preserves profile edits and permits retry",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-03: duplicate username preserves profile edits and permits retry",
+        "project": "regression",
+        "expected": "duplicate username preserves profile edits and permits retry",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-04: delayed profile save shows busy controls and avoids duplicate submissions",
+        "project": "regression",
+        "expected": "delayed profile save shows busy controls and avoids duplicate submissions",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-05: invalid Bio blocks the network save",
+        "project": "regression",
+        "expected": "invalid Bio blocks the network save",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-06: invalid City, state/region blocks the network save",
+        "project": "regression",
+        "expected": "invalid City, state/region blocks the network save",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "PRF-07: another member profile exposes no editor controls (UI boundary only)",
+        "project": "regression",
+        "expected": "another member profile exposes no editor controls (UI boundary only)",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-01-desktop: create, edit and delete persist across portfolio navigation",
+        "project": "regression",
+        "expected": "create, edit and delete persist across portfolio navigation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-01-mobile: create, edit and delete persist across portfolio navigation",
+        "project": "regression",
+        "expected": "create, edit and delete persist across portfolio navigation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-02-create: failed skill save retains input and retry succeeds",
+        "project": "regression",
+        "expected": "failed skill save retains input and retry succeeds",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-02-edit: failed skill save retains input and retry succeeds",
+        "project": "regression",
+        "expected": "failed skill save retains input and retry succeeds",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-ARCHIVE: used skill disappears from active portfolio and discovery after removal",
+        "project": "regression",
+        "expected": "used skill disappears from active portfolio and discovery after removal",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-03: rejected deletion keeps the skill visible, then retry removes it",
+        "project": "regression",
+        "expected": "rejected deletion keeps the skill visible, then retry removes it",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-04: delayed skill creation disables repeat submission and creates one card",
+        "project": "regression",
+        "expected": "delayed skill creation disables repeat submission and creates one card",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-05: invalid skill Description blocks creation",
+        "project": "regression",
+        "expected": "invalid skill Description blocks creation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      },
+      {
+        "scenario": "SKL-06: invalid skill City, state/region blocks creation",
+        "project": "regression",
+        "expected": "invalid skill City, state/region blocks creation",
+        "actual": "All assertions passed",
+        "status": "passed"
+      }
+    ]
+  }
+}

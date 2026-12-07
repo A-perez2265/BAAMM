@@ -72,3 +72,7 @@ not modify or test the shared Supabase project.
 Mallory reported applying the migration in Supabase and successfully testing
 skill removal through the local app. This confirms the reported removal check;
 the other shared-environment verification cases above are not recorded as run.
+
+## Shared acceptance December 7 2026
+
+The dedicated hosted test listing was removed after its exchange had completed. The application reported that existing exchanges and history were preserved. Reloaded My Skills, exact-title discovery and the teacher public portfolio excluded the listing. Read-only SQL retained its archived skill row and completed exchange; teacher and learner balances remained 4 and 2, and the non-test balance digest stayed unchanged. See [the hosted workflow record](verification/hosted-workflow-2026-12-07.json). This check did not exercise a simultaneous request/removal race or completion of an exchange archived before settlement.
